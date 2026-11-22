@@ -32,7 +32,7 @@ export function validateRecord(kind,d){
  if(kind==='alias'&&(!clean(d.alias)||!d.vendorId))throw Error('별칭과 연결 업체를 선택하세요.');
 }
 export const searchKey=value=>String(value??'').replace(/\s+/gu,'').toLowerCase();
-export const matchesSearch=(value,query)=>searchKey(value).includes(searchKey(query));
+export const matchesSearch=(value,query)=>{const haystack=searchKey(value);return String(query??'').trim().split(/\s+/u).every(term=>haystack.includes(searchKey(term)));};
 export const fingerprint=d=>[d.trade,d.date,clean(d.name),clean(d.spec),clean(d.unit),String(Number(d.quantity))].join('|');
 export function resolveVendors(note,records){
  return splitVendorNote(note,records);

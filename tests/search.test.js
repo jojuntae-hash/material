@@ -13,3 +13,12 @@ test('띄어쓰기·탭·줄바꿈에 관계없이 검색하고 영문 대소문
  assert.equal(matchesSearch('대리점 이름','대리점이름'),true);
  assert.equal(matchesSearch(undefined,'빔'),false);
 });
+
+test('띄어쓴 검색어는 순서에 관계없이 모든 단어를 포함해야 한다',()=>{
+ const row=(id,name,spec)=>({id,kind:'request',data:{trade:'기계',date:'2026-11-23',name,spec,unit:'EA',quantity:1}});
+ const records=[row('a','레듀샤 (SH,위생용)','60*50'),row('b','레듀샤 (소방)','60*50'),row('c','티 (SH,위생용)','60*50')];
+ for(const q of ['레듀샤 위생','위생 레듀샤',' 레듀샤  위생 ','레듀샤\t위생 60'])assert.deepEqual(filterRequests(records,{q}).map(r=>r.id),['a']);
+ assert.equal(filterRequests(records,{q:'레듀샤 위생 100'}).length,0);
+ assert.equal(matchesSearch('단니플(나사) 40A','단니 40'),true);
+ assert.equal(matchesSearch('레듀샤 (SH,위생용)','레듀샤 소방'),false);
+});
