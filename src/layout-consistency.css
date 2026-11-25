@@ -36,3 +36,5 @@ html body .section-heading>div{min-width:0}
  html body .sort-controls{gap:6px;margin-bottom:6px}
  html body .sort-controls .btn{white-space:nowrap}
 }
+
+.detail-copy-heading,.detail-copy-spec{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.detail-copy-heading{margin:12px 0 4px}.detail-copy-heading h2{margin:0;overflow-wrap:anywhere}.detail-copy-spec{margin:0 0 16px;color:var(--muted,#6c8290)}.detail-copy-heading .btn,.detail-copy-spec .btn{padding:3px 8px;min-height:28px;font-size:12px;flex-shrink:0}.detail-copy-spec>span{overflow-wrap:anywhere}
