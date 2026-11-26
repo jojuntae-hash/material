@@ -1,9 +1,11 @@
 export function validateUploadFiles(files){
- if(files.length!==1)throw Error('청구서는 한 번에 한 파일씩 넣어 주세요.');
- const file=files[0];
- if(!/\.xlsx$/i.test(file.name))throw Error('.xlsx 엑셀 파일만 넣을 수 있습니다.');
- if(file.size>15*1024*1024)throw Error('엑셀은 15MB 이하로 선택하세요.');
- return file;
+ if(!files.length||files.length>10)throw Error('엑셀은 한 번에 1~10개까지 선택하세요.');
+ for(const file of files){
+  if(!/\.xlsx$/i.test(file.name))throw Error(`${file.name}: .xlsx 엑셀 파일만 넣을 수 있습니다.`);
+  if(file.size>15*1024*1024)throw Error(`${file.name}: 엑셀은 파일당 15MB 이하로 선택하세요.`);
+ }
+ if(files.reduce((sum,file)=>sum+file.size,0)>50*1024*1024)throw Error('선택한 파일의 합계는 50MB 이하로 선택하세요.');
+ return files;
 }
 export function enableUploadDrop({document,isUpload,onFile,onError}){
  let depth=0;
