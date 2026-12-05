@@ -1,0 +1,30 @@
+.bulk-receipt-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0;font-size:12px}
+.bulk-receipt-bar>span{margin-right:auto}
+.bulk-receipt-bar .btn{min-height:34px;padding:5px 8px;white-space:nowrap}
+.bulk-trade{display:inline-flex;align-items:center;justify-content:center;gap:3px;border:1px solid transparent;border-radius:5px;padding:4px 7px;min-height:30px;font:inherit;font-size:12px;font-weight:600;white-space:nowrap;background:#eef3f5;color:#405e70;cursor:pointer}
+.bulk-trade.fire{background:#f6e9df;color:#864721}
+.bulk-trade.mechanical{background:#e7f1f6;color:#285c76}
+.bulk-trade:disabled{cursor:default;opacity:.5}
+.bulk-trade.is-selected{background:#245c4b!important;color:#fff!important;border-color:#163d31;box-shadow:0 0 0 1px #245c4b}
+.requests-page .request-table .bulk-row-selected{background:#edf6f1}
+.requests-page .request-table .bulk-row-selected:hover{background:#e5f1e9}
+.bulk-mobile-trade{display:none}
+.bulk-preview-list{max-height:55dvh;overflow:auto;margin:12px 0}
+.bulk-preview-list>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.bulk-preview-list small{display:block;margin-top:3px}
+.bulk-preview-list strong{white-space:nowrap}
+@media(min-width:768px){
+ .requests-page .request-table{min-width:1150px}
+ .requests-page .request-table .cell-name,.requests-page .request-table th:nth-child(3){width:270px;min-width:270px;max-width:320px}
+ .requests-page .request-name-status>b{width:auto;max-width:220px}
+ .requests-page .request-table .cell-spec,.requests-page .request-table th:nth-child(4){width:120px;min-width:100px;max-width:140px}
+ .requests-page .request-table .cell-unit,.requests-page .request-table th:nth-child(5){width:55px;min-width:45px}
+ .requests-page .request-table .cell-quantity,.requests-page .request-table th:nth-child(6){width:80px;min-width:65px}
+}
+@media(max-width:767px){
+ .bulk-mobile-trade{display:inline-flex}
+ .bulk-trade{font-size:10px!important;min-height:26px;padding:3px 5px}
+ .bulk-receipt-bar{font-size:11px;gap:5px}
+ .bulk-receipt-bar .btn{font-size:11px!important;min-height:34px}
+ .bulk-receipt-bar>span{flex-basis:100%}
+}
