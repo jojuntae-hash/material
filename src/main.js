@@ -55,7 +55,7 @@ let cancelledSort={key:'cancelledAt',direction:'desc'};
 let requestSort={key:'date',direction:'desc'};try{const saved=JSON.parse(localStorage.getItem('mm-request-sort'));if(saved&&requestSortFields.some(([k])=>k===saved.key)&&['asc','desc'].includes(saved.direction))requestSort=saved;}catch{}
 function setRequestSort(key,direction){requestSort={key,direction};localStorage.setItem('mm-request-sort',JSON.stringify(requestSort));page=1;render();}
 function sortedRequests(){return sortRequests(filterRequests(store.records,filters,store.records).filter(r=>!requestInactive(r.data)),requestSort,store.records);}
-function sortHeading(key,text){return `<th aria-sort="${requestSort.key===key?(requestSort.direction==='asc'?'ascending':'descending'):'none'}"><button type="button" data-action="sort-column" data-key="${key}" class="sort-heading ${requestSort.key===key?'selected':''}">${text}<span aria-hidden="true">${requestSort.key===key?(requestSort.direction==='asc'?'↑':'↓'):'↕'}</span></button></th>`;}
+function sortHeading(key,text){return `<th aria-sort="${requestSort.key===key?(requestSort.direction==='asc'?'ascending':'descending'):'none'}"><button type="button" data-action="sort-column" data-key="${key}" ${key==='date'?'title="같은 날짜는 대리점 가나다순 → 품명 → 규격순"':''} class="sort-heading ${requestSort.key===key?'selected':''}">${text}<span aria-hidden="true">${requestSort.key===key?(requestSort.direction==='asc'?'↑':'↓'):'↕'}</span></button></th>`;}
 const active=kind=>standardRecords(store.records).filter(r=>r.kind===kind&&!r.deleted);
 const vendorName=id=>store.records.find(r=>r.id===id&&r.kind==='vendor')?.data.name||'';
 const stamp=v=>v?new Date(v).toLocaleString('ko-KR'):'';
