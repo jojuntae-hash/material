@@ -21,7 +21,7 @@ export function validateReceipts(data){
    if(x.date!==undefined)validateReceiptDate(x.date);
    if(typeof x.quantity!=='number'||!Number.isFinite(x.quantity)||x.quantity<=0||Math.abs(x.quantity-units(x.quantity)/scale)>1e-9)throw Error('입고수량은 소수점 다섯 자리 이하의 양수로 입력하세요.');
   }else if(x.type==='cancel'){
-   if(seen.get(x.receiptId)?.type!=='receive'||cancelled.has(x.receiptId)||!x.reason?.trim())throw Error('취소할 입고와 취소 사유를 확인하세요.');
+   if(seen.get(x.receiptId)?.type!=='receive'||cancelled.has(x.receiptId))throw Error('취소할 입고를 확인하세요.');
    cancelled.add(x.receiptId);
   }else throw Error('입고 이력 유형을 확인하세요.');
   seen.set(x.id,x);

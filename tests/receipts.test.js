@@ -16,9 +16,9 @@ test('초과·음수·빈 값·비정상·정밀도 초과 입고 차단',()=>{
  const d=addReceipt({quantity:0.3},{quantity:0.1,actor});assert.equal(receiptSummary(d).remaining,0.2);
  assert.equal(receiptSummary(addReceipt(d,{quantity:0.2,actor})).status,'입고완료');
 });
-test('중복취소·누락취소사유·입고 이하 청구수량 정정 차단',()=>{
+test('중복취소·입고 이하 청구수량 정정 차단 및 선택 취소사유',()=>{
  const a=addReceipt(data,{quantity:3,actor}),id=a.receipts[0].id;
- assert.throws(()=>cancelReceipt(a,{receiptId:id,reason:' ',actor}));
+ assert.equal(receiptSummary(cancelReceipt(a,{receiptId:id,reason:' ',actor})).remaining,10);
  const b=cancelReceipt(a,{receiptId:id,reason:'잘못 확인',actor});
  assert.throws(()=>cancelReceipt(b,{receiptId:id,reason:'중복',actor}));
  assert.throws(()=>validateReceipts({...a,quantity:2}));
