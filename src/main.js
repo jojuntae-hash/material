@@ -1,4 +1,4 @@
-import {bulkReceiptOps} from './bulk-receipts.js';
+import {bulkReceiptOps,bulkCancelReceiptOps} from './bulk-receipts.js';
 import {markUploadDuplicates,uploadQueueSummary} from './upload-queue.js';
 import {setupDateEntries} from './date-entry.js';
 import {statementsView,canLeaveStatements,attachStatements} from './statements.js';
@@ -107,9 +107,9 @@ function requestPager(total,pages,position){
 }
 function goRequestPage(value){const pages=Math.max(1,Math.ceil(sortedRequests().length/25));if(!Number.isInteger(Number(value))||Number(value)<1||Number(value)>pages)throw Error(`1~${pages}페이지 사이로 입력하세요.`);page=Number(value);render();document.querySelector('.request-list-toolbar')?.scrollIntoView({block:'start',behavior:'smooth'});}
 let bulkMode=false,bulkDraft=null;const bulkSelection=new Map();
-function bulkEligible(r){const n=receiptSummary(r.data).remaining;return canEdit()&&!store.recordsPartial&&!r.deleted&&!requestInactive(r.data)&&n!==null&&n>0;}
+function bulkEligible(r){const n=receiptSummary(r.data).remaining;return canEdit()&&!store.recordsPartial&&!r.deleted&&!requestInactive(r.data)&&(receiptSummary(r.data).received>0||(n!==null&&n>0));}
 function requestTradeButton(r){const selected=bulkSelection.has(r.id);return canEdit()?`<button type="button" class="bulk-trade ${r.data.trade==='소방'?'fire':'mechanical'} ${selected?'is-selected':''}" data-action="bulk-toggle" data-id="${e(r.id)}" aria-pressed="${selected}" aria-label="${e(r.data.name)} 입고 선택" ${bulkEligible(r)?'':'disabled'}>${selected?'<span aria-hidden="true">✓</span> ':''}${e(r.data.trade)}</button>`:badge(r.data.trade,r.data.trade==='소방'?'fire':'mechanical');}
-function bulkBar(rows){if(!canEdit())return '';return `<div class="bulk-receipt-bar"><span>${bulkSelection.size?`<b>${bulkSelection.size}건 선택</b>`:'분류 배지를 눌러 여러 건을 선택할 수 있습니다.'}</span>${bulkMode?btn('현재 페이지 선택','bulk-page','secondary')+btn('선택 입고완료','bulk-preview','primary',bulkSelection.size?'':'disabled')+btn('선택 해제','bulk-clear','ghost'):btn('여러 건 입고','bulk-start','secondary')}</div>`;}
+function bulkBar(rows){if(!canEdit())return '';return `<div class="bulk-receipt-bar"><span>${bulkSelection.size?`<b>${bulkSelection.size}건 선택</b>`:'분류 배지를 눌러 여러 건을 선택할 수 있습니다.'}</span>${bulkMode?btn('현재 페이지 선택','bulk-page','secondary')+btn('선택 입고완료','bulk-preview','primary',bulkSelection.size?'':'disabled')+btn('선택 입고취소','bulk-cancel-preview','secondary',bulkSelection.size?'':'disabled')+btn('선택 해제','bulk-clear','ghost'):btn('여러 건 입고','bulk-start','secondary')}</div>`;}
 async function previewBulkReceipts(){
  if(!canEdit()||store.recordsPartial)throw Error('전체 내역 로딩 후 편집 권한으로 진행하세요.');
  const selection=[...bulkSelection].map(([id,version])=>({id,version}));
@@ -117,6 +117,14 @@ async function previewBulkReceipts(){
  const actor=store.mode==='cloud'?(store.session?.user?.email||store.session?.user?.id):'로컬 사용자';
  const ops=bulkReceiptOps(store.records,selection,actor);bulkDraft={selection,actor};
  showDialog(`<div class="modal-body"><h2>선택 ${ops.length}건 입고완료 확인</h2><p>각 항목의 남은 미입고 수량을 입고 처리합니다. 기존 입고 기록은 유지합니다.</p><label class="receipt-date-field">입고일<input id="bulk-receipt-date" type="date" value="${receiptToday()}" required><small>선택한 모든 항목에 같은 입고일을 적용합니다.</small></label><div class="bulk-preview-list">${ops.map(op=>{const d=op.data;return `<div><span><b>${e(d.name)}</b><small>${e(d.spec||'규격 미등록')} · ${e(d.location||'위치 미등록')}</small></span><strong>${number(d.receipts.at(-1).quantity)} ${e(d.unit)}</strong></div>`;}).join('')}</div><p>실물과 수량을 확인한 항목만 확정해 주세요.</p><div class="dialog-actions">${btn('돌아가기','close-modal','secondary')}${btn('확인하고 입고완료','bulk-commit','primary')}</div></div>`,true);
+}
+async function previewBulkReceiptCancel(){
+ if(!canEdit()||store.recordsPartial)throw Error('전체 내역 로딩 후 편집 권한으로 진행하세요.');
+ const selection=[...bulkSelection].map(([id,version])=>({id,version}));
+ if(store.mode==='cloud')await store.refresh();
+ const actor=store.mode==='cloud'?(store.session?.user?.email||store.session?.user?.id):'로컬 사용자';
+ const ops=bulkCancelReceiptOps(store.records,selection,actor);bulkDraft={selection,actor,mode:'cancel'};
+ showDialog(`<div class="modal-body"><h2>선택 ${ops.length}건 입고취소 확인</h2><p>선택 항목의 현재 유효한 입고 기록을 모두 취소하여 미입고 상태로 되돌립니다. 청구내역과 기존 이력은 보존됩니다.</p><div class="bulk-preview-list">${selection.map(item=>{const r=store.records.find(r=>r.id===item.id);return `<div><span><b>${e(r.data.name)}</b><small>${e(r.data.spec||'규격 미등록')} · ${e(r.data.location||'위치 미등록')}</small></span><strong>취소 ${number(receiptSummary(r.data).received)} ${e(r.data.unit)}</strong></div>`;}).join('')}</div><label>취소 사유 (선택)<input id="bulk-cancel-reason" maxlength="500" placeholder="비워 두어도 취소할 수 있습니다"></label><div class="dialog-actions">${btn('돌아가기','close-modal','secondary')}${btn('확인하고 입고취소','bulk-cancel-commit','primary')}</div></div>`,true);
 }
 function requestReceiptBadge(data){
  if(data.requestCancellation?.active)return '';
@@ -286,10 +294,12 @@ document.addEventListener('click',event=>{
  run(async()=>{
  if(a==='bulk-start'){bulkMode=true;render();}
  if(a==='bulk-clear'){bulkMode=false;bulkSelection.clear();bulkDraft=null;render();}
- if(a==='bulk-toggle'){const r=store.records.find(r=>r.id===id);if(!r||!bulkEligible(r))throw Error('입고 가능한 항목을 선택하세요.');bulkMode=true;if(bulkSelection.has(id))bulkSelection.delete(id);else bulkSelection.set(id,r.version);bulkDraft=null;render();}
+ if(a==='bulk-toggle'){const r=store.records.find(r=>r.id===id);if(!r||!bulkEligible(r))throw Error('선택 가능한 청구 항목을 확인하세요.');bulkMode=true;if(bulkSelection.has(id))bulkSelection.delete(id);else bulkSelection.set(id,r.version);bulkDraft=null;render();}
  if(a==='bulk-page'){const rows=sortedRequests().slice((page-1)*25,page*25);for(const r of rows)if(bulkEligible(r))bulkSelection.set(r.id,r.version);bulkDraft=null;render();}
  if(a==='bulk-preview')await previewBulkReceipts();
- if(a==='bulk-commit'){if(!canEdit()||store.recordsPartial||!bulkDraft)throw Error('선택 내용을 다시 확인하세요.');const ops=bulkReceiptOps(store.records,bulkDraft.selection,bulkDraft.actor,document.querySelector('#bulk-receipt-date')?.value);await store.apply(ops,'선택 항목 실물 확인 후 남은 수량 입고 확정','선택 일괄 입고');bulkSelection.clear();bulkMode=false;bulkDraft=null;closeModal();render();toast(ops.length+'건을 입고완료 처리했습니다.');}
+ if(a==='bulk-cancel-preview')await previewBulkReceiptCancel();
+ if(a==='bulk-cancel-commit'){if(!canEdit()||store.recordsPartial||bulkDraft?.mode!=='cancel')throw Error('취소 내용을 다시 확인하세요.');const reason=document.querySelector('#bulk-cancel-reason')?.value.trim()||'';const ops=bulkCancelReceiptOps(store.records,bulkDraft.selection,bulkDraft.actor,reason);await store.apply(ops,reason||'선택 입고 취소 (사유 미입력)','선택 일괄 입고취소');bulkSelection.clear();bulkMode=false;bulkDraft=null;closeModal();render();toast(ops.length+'건의 입고를 취소했습니다.');}
+ if(a==='bulk-commit'){if(!canEdit()||store.recordsPartial||!bulkDraft||bulkDraft.mode==='cancel')throw Error('선택 내용을 다시 확인하세요.');const ops=bulkReceiptOps(store.records,bulkDraft.selection,bulkDraft.actor,document.querySelector('#bulk-receipt-date')?.value);await store.apply(ops,'선택 항목 실물 확인 후 남은 수량 입고 확정','선택 일괄 입고');bulkSelection.clear();bulkMode=false;bulkDraft=null;closeModal();render();toast(ops.length+'건을 입고완료 처리했습니다.');}
  if(a==='sort-column'){const key=el.dataset.key;setRequestSort(key,requestSort.key===key?(requestSort.direction==='asc'?'desc':'asc'):(key==='date'?'desc':'asc'));}
  if(a==='sort-direction')setRequestSort(requestSort.key,requestSort.direction==='asc'?'desc':'asc');
  if(a==='aggregate-detail')aggregateDetail(el.dataset.key);
@@ -481,6 +491,7 @@ document.addEventListener('input',event=>{if(!event.target.matches('.cancelled-s
 
 
 setupDateEntries();
+
 
 
 
