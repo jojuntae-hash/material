@@ -1,0 +1,10 @@
+.requests-page .request-name-status{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
+.requests-page .request-name-status>b{flex:0 1 auto;min-width:0}
+.requests-page .request-receipt-badge{display:inline-flex;align-items:center;gap:3px;flex:none;white-space:nowrap;font-size:10px!important;font-weight:600;line-height:1.4;padding:2px 5px;border-radius:4px;border:1px solid transparent}
+.requests-page .request-receipt-badge.is-complete{color:#126451;background:#e8f5ee;border-color:#c9e6d7}
+.requests-page .request-receipt-badge.is-partial{color:#845411;background:#fff3d9;border-color:#efdbac}
+@media(max-width:767px){
+ .requests-page .request-name-status{gap:3px 5px}
+ .requests-page .request-name-status>b{width:auto}
+ .requests-page .request-receipt-badge{font-size:calc(9px * var(--font-scale,1))!important;padding:1px 4px}
+}
