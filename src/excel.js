@@ -22,6 +22,7 @@ export function detectSheet(wb,name,filename=''){
  if(form&&headers[19]==='대리점'){map.dealer=19;map.note=-1;}
  if(form&&['메모','비고'].includes(clean(rows[header+1]?.[22])))map.note=22;
  if(form&&['메모','비고'].includes(clean(rows[header+1]?.[23])))map.note=23;
+ if(form){const noteColumns=[...new Set([header,header+1].flatMap(index=>(rows[index]||[]).map((value,column)=>['메모','비고'].includes(clean(value).replace(/\s+/g,''))?column:-1).filter(column=>column>=0)))];if(noteColumns.length===1)map.note=noteColumns[0];else if(noteColumns.length>1)throw Error('메모·비고 열이 여러 개입니다. 양식의 열 제목을 확인하세요.');}
  const docNo=form?clean(rows[4]?.[7]):'';const trade=inferRequestTrade(docNo,filename);
  const date=form?excelDate(rows[5]?.[7],wb.Workbook?.WBProps?.date1904):'';
  const candidates=rows.map((r,i)=>({r,i})).filter(({r,i})=>i>header&&clean(r[map.name])&&(!form||typeof r[0]==='number'));
