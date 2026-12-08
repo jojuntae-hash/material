@@ -15,9 +15,9 @@ export async function readContractFiles(files){
  }
  if(!datasets.length||datasets.length>2||new Set(datasets.map(d=>d.trade)).size!==datasets.length)throw Error('같은 공종 파일을 중복 선택할 수 없습니다.');return datasets;
 }
-export function contractWorkbook(datasets,groups){
+export function contractWorkbook(datasets,groups,{individual=false}={}){
  const wb=XLSX.utils.book_new();
- const tables=[['품목합산',[['공종','품명','규격','단위','합계수량','수량미확인행','재료비','노무비','경비','합계금액','공사수','원본행수'],...groups.map(g=>[g.trade,g.name,g.spec,g.unit,g.unknown===g.count?null:g.quantity,g.unknown,g.materialAmount,g.laborAmount,g.expenseAmount,g.amount,g.sectionCount,g.count])]],['공사별원본',[['공종','공사코드','공사명','품명','규격','단위','수량','재료단가','노무단가','경비단가','재료금액','노무금액','경비금액','합계금액','비고','원본파일','시트','행'],...groups.flatMap(g=>g.rows.map(r=>[g.trade,r.code,r.section,r.name,r.spec,r.unit,r.quantity,r.materialUnit,r.laborUnit,r.expenseUnit,r.materialAmount,r.laborAmount,r.expenseAmount,r.amount,r.note,r.sourceName,r.sheet,r.sourceRow]))]],['전체계약요약',[['공종','직접공사비','간접공사비','전체계약금액','부가세','원본파일'],...datasets.map(d=>[d.trade,d.totals.direct,d.totals.indirect,d.totals.total,'별도',d.sourceName])]]];
+ const tables=[[individual?'개별내역':'품목합산',[['공종','품명','규격','단위','합계수량','수량미확인행','재료비','노무비','경비','합계금액','공사수','원본행수'],...groups.map(g=>[g.trade,g.name,g.spec,g.unit,g.unknown===g.count?null:g.quantity,g.unknown,g.materialAmount,g.laborAmount,g.expenseAmount,g.amount,g.sectionCount,g.count])]],['공사별원본',[['공종','공사코드','공사명','품명','규격','단위','수량','재료단가','노무단가','경비단가','재료금액','노무금액','경비금액','합계금액','비고','원본파일','시트','행'],...groups.flatMap(g=>g.rows.map(r=>[g.trade,r.code,r.section,r.name,r.spec,r.unit,r.quantity,r.materialUnit,r.laborUnit,r.expenseUnit,r.materialAmount,r.laborAmount,r.expenseAmount,r.amount,r.note,r.sourceName,r.sheet,r.sourceRow]))]],['전체계약요약',[['공종','직접공사비','간접공사비','전체계약금액','부가세','원본파일'],...datasets.map(d=>[d.trade,d.totals.direct,d.totals.indirect,d.totals.total,'별도',d.sourceName])]]];
  for(const [name,rows] of tables){const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map((_,i)=>({wch:i===1||i===2?28:18}));ws['!autofilter']={ref:ws['!ref']};XLSX.utils.book_append_sheet(wb,ws,name);}return wb;
 }
 export {XLSX};

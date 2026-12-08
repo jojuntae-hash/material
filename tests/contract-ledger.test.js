@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseContractSheets,validateContract,contractGroups,sortContractRows} from '../src/contract-model.js';
+import {parseContractSheets,validateContract,contractGroups,sortContractRows,contractSectionTree} from '../src/contract-model.js';
 import {contractWorkbook} from '../src/contract-import.js';
 function fixture(){const summary=Array.from({length:12},()=>[]),detail=Array.from({length:12},()=>[]);summary[3][0]='0101  펌프공사';Object.assign(summary[4],{0:'직접공사비 계',5:100,7:50,9:0,11:150});Object.assign(summary[5],{0:'2. 간접공사비'});Object.assign(summary[6],{0:'안전관리비',1:'직접비 기준',2:'식',3:1,8:20,9:20,10:20,11:20});Object.assign(summary[7],{0:'간접공사비 계',11:20});Object.assign(summary[8],{0:'공사비 계',11:170});detail[4][0]='0101  펌프공사';Object.assign(detail[5],{0:'레듀샤 위생',1:'40A',2:'EA',3:2,4:50,5:100,6:25,7:50,8:0,9:0,10:75,11:150,12:999999,17:999999,22:999999,27:999999});return parseContractSheets({'총괄집계표':summary,'내역서':detail},'시험.xlsm');}
 test('계약열과 간접비만 수입하고 기성진행 금액은 제외하며 합계를 검산',()=>{const d=fixture();assert.equal(d.items.length,2);assert.equal(d.items[0].amount,150);assert.equal(d.items[1].sourceSheet,'총괄집계표');assert.equal(d.totals.total,170);const bad=structuredClone(d);bad.items[0].amount=160;assert.throws(()=>validateContract(bad),/일치/);});
@@ -9,3 +9,13 @@ test('보기 정렬은 원본순서를 보존하고 미확인 값은 마지막�
 test('엑셀에 품목합산·공사별원본·전체계약요약을 분리하고 출처 행을 보존',()=>{const d=fixture(),wb=contractWorkbook([d],contractGroups([d]));assert.deepEqual(wb.SheetNames,['품목합산','공사별원본','전체계약요약']);assert.equal(wb.Sheets['공사별원본']['R2'].v,6);assert.equal(wb.Sheets['전체계약요약']['D2'].v,170);});
 
 test('기존 검색처럼 품명 내부 공백을 무시하고 여러 단어의 순서와 대소문자에 무관',()=>{const d=fixture();d.items[0].name='스테인리스 강관';d.items[0].spec='K-TYPE D15';for(const q of ['스테인리스강관 D15','D15 스테인리스','k-type 스테인리스'])assert.equal(contractGroups([d],{q}).length,1);assert.equal(contractGroups([d],{q:'스테인리스 D20'}).length,0);});
+
+test('공사 계층은 정렬해도 부모 아래 유지하고 검색 시 조상 표시 및 접기 지원',()=>{
+ const rows=[{trade:'기계',code:'01',name:'기계',amount:100},{trade:'기계',code:'0101',name:'장비',amount:20},{trade:'기계',code:'0102',name:'덕트',amount:80},{trade:'기계',code:'010201',name:'1층',amount:80},{trade:'소방',code:'01',name:'소방',amount:90}];
+ const tree=contractSectionTree(rows,{key:'amount',direction:'desc'});assert.deepEqual(tree.map(r=>r.name),['기계','덕트','1층','장비','소방']);assert.deepEqual(tree.map(r=>r.depth),[0,1,2,1,0]);assert.equal(rows[1].name,'장비');
+ assert.deepEqual(contractSectionTree(rows,{q:'1층'}).map(r=>r.name),['기계','덕트','1층']);
+ assert.deepEqual(contractSectionTree(rows,{collapsed:new Set([JSON.stringify(['기계','01'])])}).map(r=>r.name),['기계','소방']);
+ assert.equal(contractSectionTree(rows,{q:'1층',collapsed:new Set([JSON.stringify(['기계','01'])])}).length,3);
+});
+
+test('개별 내역은 같은 품목도 원본 행별 수량·단가·금액 및 엑셀에 보존',()=>{const d=fixture();d.items.push({...d.items[0],sourceRow:9,quantity:3,amount:225,materialAmount:150,laborAmount:75});assert.equal(contractGroups([d]).length,1);const rows=contractGroups([d],{individual:true,q:'레듀 위생'});assert.equal(rows.length,2);assert.deepEqual(rows.map(r=>r.quantity),[2,3]);assert.deepEqual(rows.map(r=>r.amount),[150,225]);assert.ok(rows.every(r=>r.rows.length===1&&r.materialUnit===50));assert.notEqual(rows[0].key,rows[1].key);const wb=contractWorkbook([d],rows,{individual:true});assert.equal(wb.SheetNames[0],'개별내역');assert.equal(wb.Sheets['공사별원본']['R3'].v,9);});

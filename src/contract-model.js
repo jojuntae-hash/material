@@ -45,14 +45,22 @@ export function contractGroups(datasets,filter={}){
   if((filter.scope||'direct')!=='all'&&item.scope!==(filter.scope||'direct'))continue;
   if(filter.code&&!item.code.startsWith(filter.code))continue;
   const hay=[item.name,item.spec,item.section,item.note,item.code].join(' ').replace(/\s+/gu,'').toLowerCase();if(!terms.every(t=>hay.includes(t.replace(/\s+/gu,''))))continue;
-  const key=JSON.stringify([data.trade,item.scope,norm(item.name),norm(item.spec),norm(item.unit)]);
+  const key=JSON.stringify([data.trade,item.scope,norm(item.name),norm(item.spec),norm(item.unit),...(filter.individual?[item.sourceSheet||data.sheet,item.sourceRow]:[])]);
   if(!groups.has(key))groups.set(key,{key,trade:data.trade,name:item.name,spec:item.spec,unit:item.unit,quantity:0,unknown:0,amount:0,materialAmount:0,laborAmount:0,expenseAmount:0,rows:[],codes:new Set(),rates:new Set()});
   const g=groups.get(key);if(item.quantity===null)g.unknown++;else g.quantity+=item.quantity;for(const k of ['amount','materialAmount','laborAmount','expenseAmount'])g[k]+=item[k]??0;
   g.rows.push({...item,sourceName:data.sourceName,sheet:item.sourceSheet||data.sheet});g.codes.add(item.code);g.rates.add(item.totalUnit);
  }}
- return [...groups.values()].map(g=>({...g,quantity:g.unknown===g.rows.length?null:g.quantity,count:g.rows.length,sectionCount:g.codes.size,rate:g.rates.size===1?[...g.rates][0]:null,differentRates:g.rates.size>1}));
+ return [...groups.values()].map(g=>({...g,quantity:g.unknown===g.rows.length?null:g.quantity,section:g.rows[0]?.section,sourceRow:g.rows[0]?.sourceRow,materialUnit:g.rows[0]?.materialUnit,laborUnit:g.rows[0]?.laborUnit,expenseUnit:g.rows[0]?.expenseUnit,count:g.rows.length,sectionCount:g.codes.size,rate:g.rates.size===1?[...g.rates][0]:null,differentRates:g.rates.size>1}));
 }
 export function sortContractRows(rows,key='name',direction='asc'){
  const collator=new Intl.Collator('ko',{numeric:true,sensitivity:'base'}),sign=direction==='desc'?-1:1;
  return [...rows].sort((a,b)=>{const x=a[key],y=b[key];if(x===null||x===undefined||x==='')return y===null||y===undefined||y===''?0:1;if(y===null||y===undefined||y==='')return -1;return sign*(typeof x==='number'&&typeof y==='number'?x-y:collator.compare(String(x),String(y)));});
+}
+
+export function contractSectionTree(sections,{q='',code='',key='code',direction='asc',collapsed=new Set()}={}){
+ const id=s=>JSON.stringify([s.trade,s.code]),children=new Map(),parents=new Map();
+ for(const s of sections){const parent=sections.filter(p=>p.trade===s.trade&&p.code!==s.code&&s.code.startsWith(p.code)).sort((a,b)=>b.code.length-a.code.length)[0];parents.set(id(s),parent);const pid=parent?id(parent):'';if(!children.has(pid))children.set(pid,[]);children.get(pid).push(s);}
+ const terms=text(q).toLowerCase().split(/\s+/u).filter(Boolean),included=new Set();
+ for(const s of sections){const hay=(s.name+s.code).replace(/\s+/gu,'').toLowerCase();if((!code||s.code.startsWith(code))&&terms.every(t=>hay.includes(t))){let current=s;while(current){included.add(id(current));current=parents.get(id(current));}}}
+ const result=[];function visit(pid,depth){for(const s of sortContractRows(children.get(pid)||[],key,direction)){const sid=id(s);if(!included.has(sid))continue;const hasChildren=(children.get(sid)||[]).some(c=>included.has(id(c))),isCollapsed=collapsed.has(sid)&&!terms.length&&!code;result.push({...s,treeId:sid,depth,hasChildren,isCollapsed});if(!isCollapsed)visit(sid,depth+1);}}visit('',0);return result;
 }
