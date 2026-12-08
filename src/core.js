@@ -1,3 +1,4 @@
+import {CONTRACT_TYPE,validateContract} from './contract-model.js';
 import {validateAlbum,ALBUM_TYPE} from './material-album-model.js';
 import {standardRecords} from './material-standard.js';
 import {toolSummary} from './tool-ledger-core.js';
@@ -10,6 +11,7 @@ export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 export const label={request:'청구내역',vendor:'업체연락처',approval:'자재승인목록',alias:'업체 별칭'};
 export const number=v=>v===null||v===''||v===undefined?'—':Number(v).toLocaleString('ko-KR',{maximumFractionDigits:5});
 export function validateRecord(kind,d){
+ if(kind==='batch'&&d.type===CONTRACT_TYPE)validateContract(d);
  if(kind==='batch'&&d.type===ALBUM_TYPE)validateAlbum(d);
  if(kind==='batch'&&d.type==='tool-ledger')toolSummary(d);
  if(kind==='request'){
