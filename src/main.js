@@ -1,3 +1,4 @@
+import {bindLiveSearch} from './live-search.js';
 import {contractView,setupContracts} from './contract-ledger.js';
 import {albumView,attachAlbum,setupAlbum,canLeaveAlbum,canCloseAlbum} from './material-album.js';
 import {bulkReceiptOps,bulkCancelReceiptOps} from './bulk-receipts.js';
@@ -454,11 +455,7 @@ function cartDialog(){const keys=loadCart(),data=materialCartData(store.records,
 
 enableUploadDrop({document,isUpload:()=>view==='upload'&&canEdit(),onFile:files=>run(()=>loadExcel(files)),onError:message=>toast(message,true)});
 
-let liveSearchTimer;
-const liveSearchSelector='#request-filter input[name="q"],#master-filter input[name="q"],#aggregate-filter input[name="q"]';
-function scheduleLiveSearch(input){
- clearTimeout(liveSearchTimer);
- liveSearchTimer=setTimeout(()=>{
+bindLiveSearch({document,selector:'#request-filter input[name="q"],#master-filter input[name="q"],#aggregate-filter input[name="q"]',onSearch:input=>{
   if(store.recordsPartial||!input.isConnected||document.activeElement!==input||loading)return;
   const form=input.form,fd=new FormData(form),start=input.selectionStart,end=input.selectionEnd;
   if(fd.get('start')&&fd.get('end')&&fd.get('start')>fd.get('end'))return;
@@ -466,12 +463,7 @@ function scheduleLiveSearch(input){
   if(form.id==='master-filter')masterSearch=input.value;
   if(form.id==='aggregate-filter'){aggregateSelection.clear();for(const k of ['q','trade','start','end','sort'])aggregateFilter[k]=String(fd.get(k)||'');}
   render();const next=document.querySelector(`#${form.id} input[name="q"]`);if(next){next.focus({preventScroll:true});next.setSelectionRange(start,end);}
- },250);
-}
-document.addEventListener('input',event=>{if(!event.target.matches(liveSearchSelector))return;clearTimeout(liveSearchTimer);if(!event.isComposing)scheduleLiveSearch(event.target);});
-document.addEventListener('compositionstart',()=>clearTimeout(liveSearchTimer));
-document.addEventListener('compositionend',event=>{if(event.target.matches(liveSearchSelector))scheduleLiveSearch(event.target);});
-document.addEventListener('submit',()=>clearTimeout(liveSearchTimer),true);
+}});
 
 setupComposer({getStore:()=>store,rerender:render,notice:toast});
 

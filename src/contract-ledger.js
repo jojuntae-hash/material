@@ -1,3 +1,4 @@
+import {bindLiveSearch} from './live-search.js';
 import {CONTRACT_TYPE,contractGroups,sortContractRows,contractSectionTree} from './contract-model.js';
 import {readContractFiles,contractWorkbook,XLSX} from './contract-import.js';
 import {esc as e,number,sha256,uuid} from './core.js';
@@ -33,7 +34,8 @@ function openDetail(key){const g=(onlySelected?allGroupsForView():groups()).find
 export function setupContracts(options){({getStore,render,notice,dialog}=options);
  async function prepare(files){if(busy||!editable())return;busy=true;const current=identity();try{const data=await readContractFiles(files);if(identity()!==current)throw Error('현장이 변경되었습니다. 다시 선택하세요.');staged={data,scope:current,versions:new Map(records().map(r=>[r.data.trade,r.version])),operationId:uuid()};busy=false;render();}catch(e){notice(e.message,true);}finally{busy=false;}}
  document.addEventListener('change',ev=>{if(ev.target.id==='contract-files'){prepare(Array.from(ev.target.files));}if(ev.target.id==='contract-section'){code=ev.target.value;page=1;render();}if(ev.target.hasAttribute('data-contract-check')){const key=ev.target.dataset.contractCheck;if(ev.target.checked)selected.add(key);else selected.delete(key);render();}if(ev.target.hasAttribute('data-contract-check-all')){for(const g of groups()){if(ev.target.checked)selected.add(g.key);else selected.delete(g.key);}render();}});
- let searchTimer;document.addEventListener('input',ev=>{if(ev.target.id!=='contract-search')return;clearTimeout(searchTimer);q=ev.target.value;page=1;const start=ev.target.selectionStart,end=ev.target.selectionEnd,current=identity();searchTimer=setTimeout(()=>{if(current!==identity()||!document.querySelector('#contract-search'))return;render();const input=document.querySelector('#contract-search');input?.focus({preventScroll:true});input?.setSelectionRange(start,end);},180);});
+ bindLiveSearch({document,selector:'#contract-search',delay:250,onSearch:input=>{if(document.activeElement!==input)return;q=input.value;page=1;const start=input.selectionStart,end=input.selectionEnd;render();const next=document.querySelector('#contract-search');next?.focus({preventScroll:true});next?.setSelectionRange(start,end);}});
+
  document.addEventListener('dragover',ev=>{if(ev.target.closest('.contract-drop')){ev.preventDefault();ev.dataTransfer.dropEffect='copy';}});document.addEventListener('drop',ev=>{if(ev.target.closest('.contract-drop')){ev.preventDefault();prepare(Array.from(ev.dataTransfer.files));}});
  document.addEventListener('submit',ev=>{if(!ev.target.hasAttribute('data-contract-page'))return;ev.preventDefault();page=Number(new FormData(ev.target).get('page'));render();document.querySelector('.contract-result')?.scrollIntoView({block:'start'});});
  document.addEventListener('click',async ev=>{const el=ev.target.closest('[data-contract]');if(!el||busy)return;const action=el.dataset.contract;
