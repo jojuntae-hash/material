@@ -1,3 +1,5 @@
+import {receiptSummary} from './receipts.js';
+import {zipSync,unzipSync,strToU8,strFromU8} from 'fflate';
 import {inferRequestTrade} from './core.js';
 import * as XLSX from 'xlsx';
 import {clean,uuid,resolveVendors,fingerprint,validateRecord} from './core.js';
@@ -45,11 +47,21 @@ export function extractRows(info,{map=info.map,trade=info.trade,date=info.date,r
   const duplicate=known.has(fingerprint(d));return {id:uuid(),data:d,issues,duplicate,selected:!issues.length&&!duplicate};
  });
 }
-export function exportRequests(rows,vendorName){
- const header=['분류','날짜','품명','규격','단위','수량','원자재','대리점','작업위치','신청자','비고','원본파일','원본시트','원본행','청구상태','취소사유','원본 품명'];
- const body=rows.map(({data:d})=>[d.trade,d.date,d.name,d.spec,d.unit,d.quantity===null?null:Number(d.quantity),vendorName(d.manufacturerId)||d.rawManufacturer||'',vendorName(d.dealerId)||d.rawDealer||'',d.location,d.applicant,d.note,d.source?.file||'',d.source?.sheet||'',d.source?.row||'',d.requestCancellation?.active?'청구 취소':'정상',d.requestCancellation?.active?d.requestCancellation.reason:'',d.originalName||d.name]);
- const ws=XLSX.utils.aoa_to_sheet([header,...body]);ws['!cols']=header.map((_,i)=>({wch:[2,3,10,11,12].includes(i)?30:16}));ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:body.length,c:header.length-1}})};const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'청구내역');XLSX.writeFile(wb,`자재청구내역_${new Date().toISOString().slice(0,10)}.xlsx`);
+export function buildRequestExport(rows,vendorName){
+ const header=['분류','날짜','품명','규격','단위','수량','입고상태','입고수량','미입고수량','원자재','대리점','작업위치','신청자','비고','원본파일','원본시트','원본행','청구상태','취소사유','원본 품명'];
+ const body=rows.map(({data:d})=>{const receipt=receiptSummary(d);return [d.trade,d.date,d.name,d.spec,d.unit,d.quantity==null||d.quantity===''?null:Number(d.quantity),receipt.status,receipt.received,receipt.remaining,vendorName(d.manufacturerId)||d.rawManufacturer||'',vendorName(d.dealerId)||d.rawDealer||'',d.location,d.applicant,d.note,d.source?.file||'',d.source?.sheet||'',d.source?.row||'',d.requestCancellation?.active?'청구 취소':'정상',d.requestCancellation?.active?d.requestCancellation.reason:'',d.originalName||d.name];});
+ const ws=XLSX.utils.aoa_to_sheet([header,...body]);ws['!cols']=header.map((_,i)=>({wch:[2,3,11,13,14].includes(i)?30:16}));ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:body.length,c:header.length-1}})};const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'청구내역');
+ const files=unzipSync(new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'})));
+ // Conditional row fills follow the status cell even after sorting in Excel.
+ let styles=strFromU8(files['xl/styles.xml']);const dxfs='<dxfs count="2"><dxf><fill><patternFill patternType="solid"><fgColor rgb="FFE2F0D9"/><bgColor indexed="64"/></patternFill></fill></dxf><dxf><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/><bgColor indexed="64"/></patternFill></fill></dxf></dxfs>';
+ styles=styles.replace(/<dxfs[^>]*\/>|<dxfs[^>]*>[\s\S]*?<\/dxfs>/,dxfs);if(!styles.includes('<dxfs'))styles=styles.replace('</styleSheet>',dxfs+'</styleSheet>');files['xl/styles.xml']=strToU8(styles);
+ if(body.length){let sheet=strFromU8(files['xl/worksheets/sheet1.xml']);const conditional=`<conditionalFormatting sqref="A2:T${body.length+1}"><cfRule type="expression" dxfId="0" priority="1"><formula>$G2="입고완료"</formula></cfRule><cfRule type="expression" dxfId="1" priority="2"><formula>$G2="일부입고"</formula></cfRule></conditionalFormatting>`;sheet=sheet.replace(/<ignoredErrors|<pageMargins|<\/worksheet>/,match=>conditional+match);files['xl/worksheets/sheet1.xml']=strToU8(sheet);}
+ return zipSync(files,{level:6});
 }
+export function exportRequests(rows,vendorName){
+ const bytes=buildRequestExport(rows,vendorName),url=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const link=document.createElement('a');link.href=url;link.download=`자재청구내역_${new Date().toLocaleDateString('sv-SE')}.xlsx`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
 export function exportMaterialTotals(groups,filters){
  const headers=['품명','규격','단위','누적 청구수량(정정반영)','기계','소방','청구 항목 수','수량 미입력 건수','양수 청구수량','음수 정정수량','최초 청구일','최근 청구일'];
  const ws=XLSX.utils.aoa_to_sheet([headers,...groups.map(g=>[g.name,g.spec,g.unit,g.count===g.missing?null:g.total,g.mechanical,g.fire,g.count,g.missing,g.positive,g.adjustment,g.firstDate,g.lastDate])]);ws['!cols']=headers.map((_,i)=>({wch:i===0?32:i===1?24:18}));
