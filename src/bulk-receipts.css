@@ -28,3 +28,10 @@
  .bulk-receipt-bar .btn{font-size:11px!important;min-height:34px}
  .bulk-receipt-bar>span{flex-basis:100%}
 }
+
+/* Reserve room for the checkmark so selection doesn't change row height. */
+.requests-page .request-table .bulk-trade{min-width:64px;min-height:32px;white-space:nowrap}
+@media(max-width:767px){
+ .requests-page .request-name-status .bulk-mobile-trade{display:inline-flex}
+ .requests-page .request-name-status .bulk-trade{width:52px;min-width:52px;min-height:28px;padding:3px 4px}
+}
