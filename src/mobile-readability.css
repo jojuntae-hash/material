@@ -1,0 +1,106 @@
+.contract-mobile-sort{display:none}
+@media(max-width:767px){
+ /* Read-only tables become labelled cards; editing grids retain their own scroll. */
+ html body .workspace>main{padding:12px 10px 22px}
+ html body .contract-page .table-panel:has(.contract-table:not(.contract-section-table)),
+ html body .table-panel:has(.aggregate-table){max-height:none;overflow:visible;border:0;background:transparent}
+ html body .contract-page .contract-table:not(.contract-section-table),html body .aggregate-table{display:block;width:100%;min-width:0!important;table-layout:auto;background:transparent}
+ html body .contract-page .contract-table:not(.contract-section-table) thead,html body .aggregate-table thead{display:none}
+ html body .contract-page .contract-table:not(.contract-section-table) tbody,html body .aggregate-table tbody{display:grid;gap:9px}
+ html body .contract-page .contract-table:not(.contract-section-table) tbody tr,html body .aggregate-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface,#fff);align-items:start}
+ html body .contract-page .contract-table:not(.contract-section-table) tbody td,html body .aggregate-table tbody td{display:block;min-width:0;width:auto;max-width:none;padding:0!important;border:0;white-space:normal;word-break:normal;overflow-wrap:anywhere;font-size:calc(13px * var(--font-scale,1))!important;line-height:1.5}
+ html body .contract-page .contract-table:not(.contract-section-table) td::before,html body .aggregate-table td::before{content:attr(data-mobile-label);display:block;color:var(--muted);font-size:11px;font-weight:400;margin-bottom:2px;line-height:1.4}
+ html body .contract-page .contract-table:not(.contract-section-table) td[data-mobile-label="선택"],html body .aggregate-table td[data-mobile-label="선택"]{order:0;grid-column:1}
+ html body .contract-page .contract-table:not(.contract-section-table) td[data-mobile-label="구분"]{order:1;grid-column:2;text-align:right;color:var(--teal);font-weight:600}
+ html body .contract-page .contract-table:not(.contract-section-table) td[data-mobile-label="품명"],html body .aggregate-table td[data-mobile-label="품명 / 규격"]{order:2;grid-column:1/-1}
+ html body .contract-page .contract-table:not(.contract-section-table) td[data-mobile-label="품명"] .btn{width:auto;max-width:100%;text-align:left;justify-content:flex-start;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;min-height:30px;padding:0;border:0;background:transparent!important;box-shadow:none;font-size:calc(15px * var(--font-scale,1))!important;line-height:1.4}
+ html body .contract-page .contract-table:not(.contract-section-table) td[data-mobile-label="공사명"]{order:3;grid-column:1/-1;color:var(--muted);font-size:calc(12px * var(--font-scale,1))!important;word-break:keep-all}
+ html body .contract-page .contract-table:not(.contract-section-table) td[data-mobile-label="규격"]{order:4;grid-column:1/-1}
+ html body .contract-page .contract-table:not(.contract-section-table) td:is([data-mobile-label="수량"],[data-mobile-label="합계수량"]),html body .aggregate-table td[data-mobile-label="총청구수량"]{order:5;grid-column:1;text-align:left;font-weight:600}
+ html body .contract-page .contract-table:not(.contract-section-table) td:is([data-mobile-label="수량"],[data-mobile-label="합계수량"])::after,html body .aggregate-table td[data-mobile-label="총청구수량"]::after{content:' ' attr(data-mobile-unit);font-weight:400;font-size:12px}
+ html body .contract-page .contract-table:not(.contract-section-table) td[data-mobile-label="금액"]{order:6;grid-column:2;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+ html body .contract-page .contract-table:not(.contract-section-table) td:is([data-mobile-label="단위"],[data-mobile-label="재료단가"],[data-mobile-label="노무단가"],[data-mobile-label="경비단가"],[data-mobile-label="원본 행"],[data-mobile-label="공사 수"]){display:none}
+ html body .contract-page .contract-table:not(.contract-section-table) td[data-mobile-label="상세"]{order:9;grid-column:1/-1;text-align:right}
+ html body .contract-page .contract-table:not(.contract-section-table) td:is([data-mobile-label="선택"],[data-mobile-label="구분"],[data-mobile-label="품명"],[data-mobile-label="상세"])::before,html body .aggregate-table td[data-mobile-label="선택"]::before{content:none}
+ html body .contract-page .contract-table:not(.contract-section-table) tr.contract-selected,html body .aggregate-table tr:has(input:checked){background:var(--accent,#eaf4ed);border-color:var(--teal)}
+ html body .contract-page .contract-table input[type=checkbox],html body .aggregate-table input[type=checkbox]{width:22px;height:22px;min-height:22px;margin:0}
+ html body .contract-page .contract-mobile-sort{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:7px 0}
+ html body .contract-mobile-sort label{display:flex;align-items:center;flex-direction:row;gap:6px;margin:0;font-size:12px}
+ html body .contract-mobile-sort select{width:110px;min-height:36px;padding:5px 7px;font-size:14px!important}
+ html body .contract-page .contract-pager{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:9px 0}
+ html body .contract-page .contract-pager>b{grid-column:1/-1;line-height:1.4;font-size:12px!important;font-weight:500;color:var(--muted)}
+ html body .contract-page .contract-pager form{grid-column:1/-1;justify-content:flex-end;gap:6px}
+ html body .contract-page .contract-pager .btn{width:100%;min-height:36px;padding:5px;font-size:12px!important;white-space:nowrap}
+ html body .contract-page .contract-pager form .btn{width:auto;min-width:52px}
+ html body .contract-page .contract-pager input{width:65px;min-height:36px;padding:5px 8px;font-size:16px!important}
+ html body .contract-page .contract-result{gap:7px;margin:10px 0;font-size:13px;line-height:1.5}
+ html body .contract-page .contract-result>b{flex-basis:100%;font-size:13px}
+ html body .contract-page .contract-result>span{font-size:11px!important;line-height:1.5}
+ html body .contract-page .contract-selection-controls{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:12px}
+ html body .contract-page .contract-selection-controls .btn{min-height:34px;padding:5px 7px;font-size:12px!important;white-space:nowrap}
+ html body .contract-page .contract-header{align-items:center;gap:8px}
+ html body .contract-page .contract-header h1{font-size:21px!important;line-height:1.35}
+ html body .contract-page .contract-header>div{gap:5px}
+ html body .contract-page .contract-header .btn{min-height:36px;padding:6px 9px;font-size:12px!important;white-space:nowrap}
+ html body .contract-page .contract-filter{padding:11px;margin:9px 0;gap:8px}
+ html body .contract-page .contract-filter label{margin:0;gap:4px;font-size:12px}
+ html body .contract-page .contract-filter input,html body .contract-page .contract-filter select{font-size:16px!important;min-height:40px;line-height:1.4}
+ html body .contract-page .contract-tabs{gap:5px}
+ html body .contract-page .contract-tabs .btn{white-space:nowrap;padding:5px 8px;font-size:12px!important;min-height:36px}
+ html body .contract-page .contract-tabs>span{font-size:11px!important}
+ html body .contract-page .contract-totals{gap:6px;margin:8px 0}
+ html body .contract-page .contract-sources{padding:10px;font-size:12px}
+ html body .contract-detail .table-panel{max-width:100%;overflow-x:auto}
+ html body .contract-detail .contract-table{min-width:650px}
+ /* Hierarchical financial tables need a horizontal viewport, not narrow text columns. */
+ html body .contract-page .table-panel:has(.contract-section-table){overflow-x:auto;max-height:65dvh}
+ html body .contract-page .contract-section-table{min-width:820px}
+ html body .contract-page .contract-tree-name{min-width:280px;line-height:1.5;word-break:keep-all}
+ html body .aggregate-table td{order:6}
+ html body .aggregate-table td[data-mobile-label="품명 / 규격"]{font-size:15px!important}
+ html body .aggregate-table td[data-mobile-label="단위"]{display:none}
+ html body .aggregate-table td[data-mobile-label="최근 청구일"]{order:5;text-align:right;white-space:nowrap}
+ html body .aggregate-filter{gap:8px}
+ html body .aggregate-selection{gap:5px;margin-bottom:9px}
+ html body .aggregate-selection .btn{min-height:36px;padding:5px 8px;font-size:12px!important;white-space:nowrap}
+ html body .aggregate-intro{font-size:12px!important;line-height:1.55;padding:10px;margin-bottom:10px}
+ /* Main lists and dialogs share readable line heights and avoid forced vertical text. */
+ html body .contact-table td,html body .approval-table td{word-break:normal;overflow-wrap:anywhere;line-height:1.5}
+ html body .contact-table .contact-phone{font-variant-numeric:tabular-nums}
+ html body .approval-table tr{padding:12px;gap:7px}
+ html body .approval-table td:nth-child(2){font-size:15px!important;line-height:1.4}
+ html body .modal .detail-grid{grid-template-columns:minmax(72px,.35fr) minmax(0,1fr);gap:7px 10px}
+ html body .modal .detail-grid dd{min-width:0;overflow-wrap:anywhere;line-height:1.5}
+ html body .modal .dialog-actions{gap:6px;flex-wrap:wrap}
+ html body .modal .dialog-actions .btn{min-height:36px;white-space:nowrap;padding:6px 9px}
+ html body .request-secondary-toolbar{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+ html body .request-export-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+ html body .request-export-bar>b{flex-basis:100%;font-size:12px!important}
+ html body .request-export-bar .btn{flex:0 1 auto;min-height:36px;padding:5px 7px;font-size:12px!important;white-space:nowrap}
+ html body .request-export-bar>small{font-size:11px!important;line-height:1.4}
+ html body .request-pagination{gap:5px;line-height:1.4}
+ html body .request-pagination>.request-page-buttons{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;align-items:center}
+ html body .request-pagination>.request-page-buttons>.btn{min-height:34px;padding:5px 7px;font-size:12px!important}
+ html body .request-page-jump input{min-height:34px;padding:5px 6px;font-size:16px!important}
+ html body .composer-table-wrap{max-width:100%;overflow-x:auto}
+ html body .material-album .album-card-copy strong{line-height:1.45}
+}
+@media(max-width:767px){html body .table-panel:has(.aggregate-table)::before{display:none!important}}
+@media(max-width:767px){
+ html body .contract-page .contract-table:not(.contract-section-table) td[data-mobile-label="상세"]{display:none}
+ html body .contract-page .contract-table:not(.contract-section-table) td[data-mobile-label="품명"] .btn{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+ html body .contract-page .contract-table:not(.contract-section-table) td[data-mobile-label="규격"]{order:3}
+ html body .contract-page .contract-table:not(.contract-section-table) td[data-mobile-label="공사명"]{order:4}
+ html body .contract-page .contract-table:not(.contract-section-table) td:is([data-mobile-label="규격"],[data-mobile-label="공사명"])::before{content:none}
+ html body .contract-page .contract-filter{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+ html body .contract-page .contract-filter label:first-child{grid-column:1/-1}
+ html body .contract-page .contract-filter label:nth-child(2){grid-column:1}
+ html body .contract-page .contract-filter>.btn{grid-column:2;min-height:40px;padding:5px 8px}
+ html body .contract-page .contract-totals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html body .contract-page .contract-totals>div{display:block;padding:9px;min-width:0}
+ html body .contract-page .contract-totals>div>span{font-size:11px!important}
+ html body .contract-page .contract-totals strong{margin-top:3px;font-size:15px!important;overflow-wrap:anywhere;line-height:1.35}
+ html body .contract-page .contract-totals>div:last-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px}
+ html body .contract-page .contract-totals>div:last-child strong{margin:0;font-size:17px!important}
+ html body .contract-page>.panel{margin-bottom:8px}
+}
